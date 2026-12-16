@@ -132,6 +132,13 @@ describe('Config Module', () => {
       expect(store.envs.default).toBeDefined();
     });
 
+    it('passes configFileMode 0o600 to Conf', async () => {
+      await import('../../src/config');
+      const { default: Conf } = await import('conf');
+
+      expect(vi.mocked(Conf).mock.calls.at(-1)?.[0]).toMatchObject({ configFileMode: 0o600 });
+    });
+
     it('should get config file path', async () => {
       const { getConfigFilePath } = await import('../../src/config');
       

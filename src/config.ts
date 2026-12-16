@@ -26,11 +26,16 @@ interface ConfigData extends Record<string, any> {
   envs: { [key: string]: typeof DefaultEnvironmentVariables };
 }
 
+// The file holds the access token, so only its owner may read or write it. conf gives the file this
+// mode on every write, so a file an older CLI left open to other accounts is closed on the next write.
+const CONFIG_FILE_MODE = 0o600;
+
 // conf <=10 derived its directory from the package name with env-paths 2. conf now refuses a scoped
 // projectName, so the same call is made here to keep existing users' config. env-paths stays on 2.x:
 // the version conf bundles refuses the "/" in "@appcircle/cli".
 const config = new Conf<ConfigData>({
   cwd: envPaths("@appcircle/cli", { suffix: "nodejs" }).config,
+  configFileMode: CONFIG_FILE_MODE,
   defaults: { current: "default", envs: { default: DefaultEnvironmentVariables } },
 });
 
